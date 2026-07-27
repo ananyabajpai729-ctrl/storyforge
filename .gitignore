@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+data/
+outputs/
+cherala_princess.txt
+*.pyc
