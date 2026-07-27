@@ -6,7 +6,7 @@
 
 ## Overview
 
-StoryForge is a personal ML project that builds **four increasingly sophisticated text-generation systems**, all trained on the same problem: generating speculative-fiction-style prose. Rather than learning one technique in isolation, this project compares them side by side —
+StoryForge is a personal ML project that builds four increasingly sophisticated text-generation systems, all trained on the same problem: generating speculative-fiction-style prose. Rather than learning one technique in isolation, this project compares them side by side —
 
 1. an n-gram / Markov chain baseline,
 2. a statistical style-fingerprint analysis,
@@ -17,95 +17,68 @@ culminating in a model fine-tuned on the author's own novel, so the final system
 
 ## Why
 
-Most people learn NLP/ML through disconnected tutorials — one for Markov chains, one for RNNs, one for Hugging Face fine-tuning — without ever comparing them on the *same* data and problem. StoryForge fixes that by running all four approaches through one consistent pipeline, making the differences (and the "aha" moments) directly visible.
-
-It also produces something genuinely personal: a model that has "read" a curated set of classic influences and then learned to write like a specific author, rather than a generic pretrained voice.
+Most people learn NLP/ML through disconnected tutorials — one for Markov chains, one for RNNs, one for Hugging Face fine-tuning — without ever comparing them on the *same* data and problem. StoryForge fixes that by running all four approaches through one consistent pipeline.
 
 ## Corpus
 
-Base training corpus (Phases 1–3): public-domain classic speculative fiction — Shelley, Wells, Verne, Stevenson, Doyle, and Poe — pulled from Project Gutenberg.
+Base training corpus (Phases 1-3): public-domain classic speculative fiction — Shelley, Wells, Verne, Stevenson, Doyle, and Poe — pulled from Project Gutenberg. See `phase0_download_and_clean.py`.
 
-Fine-tuning corpus (Phase 4): the author's own published novel, *Winsome Shades of White*.
-
-See [`phase0_download_and_clean.py`](./phase0_download_and_clean.py) for the exact list of texts and download/cleaning logic.
+Fine-tuning corpus (Phase 4): the author's own unpublished manuscript, *Cherala Princess* (~75,000 words). Kept out of this repo (see `.gitignore`) since it's unpublished work.
 
 ## Tech Stack
 
 | Layer | Tool |
 |---|---|
-| Language | Python 3.8+ |
-| Data handling | `requests`, `re`, `nltk` / `spaCy`, `pandas` |
+| Language | Python 3.14 |
+| Data handling | `requests`, `re`, `nltk` |
 | Phase 1 (n-gram) | Pure Python (no ML libraries) |
-| Phase 2 (style analysis) | `spaCy` / `nltk`, `matplotlib` / `seaborn` |
-| Phase 3 (char-RNN/LSTM) | `PyTorch` |
-| Phase 4 (fine-tuning) | Hugging Face `transformers` + `peft` (LoRA) |
-| Interface | `Streamlit` |
-| Experiment tracking | `Weights & Biases` (optional) or CSV logs |
+| Phase 2 (style analysis) | `nltk` |
+| Phase 3 (char-RNN/LSTM) | `PyTorch` (planned) |
+| Phase 4 (fine-tuning) | Hugging Face `transformers` + `peft` (LoRA) (planned) |
+| Interface | `Streamlit` (planned) |
 
 ## Project Structure
 
 ```
 storyforge/
 ├── phase0_download_and_clean.py   # corpus download + cleaning
-├── phase1_ngram/                  # Markov chain baseline
-├── phase2_style_analysis/         # style fingerprinting + visualizations
-├── phase3_char_rnn/                # PyTorch char-level LSTM
-├── phase4_finetune/               # transformer fine-tuning (base corpus + personal book)
-├── app/                           # Streamlit comparison interface
-├── data/
-│   ├── raw/                       # cleaned individual book texts
-│   ├── corpus.txt                 # combined base corpus
-│   └── corpus_manifest.json       # word counts + metadata
+├── phase1_ngram.py                # Markov chain baseline (bigram + trigram)
+├── phase2_style_analysis.py       # style fingerprinting (sentence length, TTR, dialogue ratio)
+├── requirements.txt
+├── .gitignore
 └── README.md
 ```
 
+Note: `data/` (downloaded corpus), `outputs/` (generated samples), and the personal manuscript file are excluded from version control — see `.gitignore`.
 ## Getting Started
 
-### 1. Clone and set up
-
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/ananyabajpai729-ctrl/storyforge.git
 cd storyforge
-python -m venv venv
-source venv/bin/activate   # on Windows: venv\Scripts\activate
+python -m venv .venv
+.venv\Scripts\Activate.ps1        # Windows PowerShell
 pip install -r requirements.txt
-```
-
-### 2. Build the corpus (Phase 0)
-
-```bash
 python phase0_download_and_clean.py
+python phase1_ngram.py
+python phase2_style_analysis.py
 ```
-
-This downloads and cleans the base corpus into `data/corpus.txt`, ready for Phases 1–3. Requires an internet connection.
-
-### 3. Run each phase
-
-Each phase lives in its own folder with its own script/notebook — see the folder's own instructions once added. Phases are meant to be run in order, since later phases compare against earlier ones.
-
-### 4. Launch the comparison app
-
-```bash
-streamlit run app/main.py
-```
-
-Lets you enter a prompt and see completions from all four models side by side.
 
 ## Roadmap
 
 - [x] Phase 0 — Corpus download & cleaning
-- [ ] Phase 1 — N-gram / Markov chain baseline
-- [ ] Phase 2 — Style fingerprinting
+- [x] Phase 1 — N-gram / Markov chain baseline (bigram + trigram)
+- [x] Phase 2 — Style fingerprinting (sentence length, vocabulary richness, dialogue ratio)
 - [ ] Phase 3 — Character-level RNN/LSTM
-- [ ] Phase 4 — Fine-tuned transformer (base corpus → personal book)
+- [ ] Phase 4 — Fine-tuned transformer (base corpus → personal manuscript)
 - [ ] Phase 5 — Streamlit comparison interface + evaluation write-up
 
-### Future ideas
-- Interactive collaborative co-writing mode
-- Multi-author style blending/interpolation
-- Style-consistency checker for long manuscripts
-- Public demo deployment (Streamlit Community Cloud)
+### Findings so far (Phase 2)
+
+Comparing *Cherala Princess* against the classics corpus:
+- Sentence length: 19.3 words/sentence vs. 24.9 (contemporary prose runs shorter than 19th-century prose)
+- Dialogue ratio: ~35% vs. ~37% (nearly identical across both)
+- Vocabulary richness (TTR): not directly comparable due to the large difference in corpus size
 
 ## License
 
-The generated code in this repository is free to use and adapt. The base training corpus consists of public-domain texts from Project Gutenberg — see [gutenberg.org/policy/license.html](https://www.gutenberg.org/policy/license.html) for terms on redistributing the source texts themselves. The personal fine-tuning corpus (*Winsome Shades of White*) remains the author's own copyrighted work and is not included in this repository.
+Code in this repository is free to use and adapt. The base training corpus consists of public-domain texts from Project Gutenberg — see [gutenberg.org/policy/license.html](https://www.gutenberg.org/policy/license.html). The personal fine-tuning manuscript is the author's own unpublished work and is not included in this repository.
